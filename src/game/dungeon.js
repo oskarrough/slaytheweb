@@ -357,7 +357,8 @@ function decideNodeType(nodeTypes, floor) {
 	if (floor < 2) return 'M'
 	if (floor < 3) return pick('MC')
 	if (floor > 6) return pick('MMEEC')
-	return pick(nodeTypes).toUpperCase()
+	const type = pick(nodeTypes)
+	return type ? type.toUpperCase() : type
 }
 
 /**
