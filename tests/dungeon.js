@@ -2,7 +2,7 @@
 import test from 'ava'
 import {createTestDungeon} from '../src/content/dungeons.js'
 import actions from '../src/game/actions.js'
-import Dungeon from '../src/game/dungeon.js'
+import Dungeon, {defaultOptions} from '../src/game/dungeon.js'
 import {MonsterRoom} from '../src/game/rooms.js'
 import {Monster} from '../src/game/monster.js'
 import {getCurrRoom, isCurrRoomCompleted, isDungeonCompleted} from '../src/game/utils-state.js'
@@ -76,4 +76,20 @@ test('paths persist independently of graph mutations', (t) => {
 	// Paths remain unchanged
 	t.is(dungeon.paths.length, originalPathCount, 'path count unchanged')
 	t.is(JSON.stringify(dungeon.paths[0]), originalFirstPath, 'path data unchanged')
+})
+
+test('dungeon options do not mutate the shared defaults', (t) => {
+	const snapshot = {...defaultOptions}
+	Dungeon({width: 3, height: 2, minRooms: 1, maxRooms: 2, roomTypes: 'mmmce'})
+	t.deepEqual(defaultOptions, snapshot)
+	const dungeon = Dungeon()
+	t.is(dungeon.graph.length, snapshot.height + 2)
+	t.is(dungeon.graph[1].length, snapshot.width)
+})
+
+test('lowercase room type letters still create rooms', (t) => {
+	const dungeon = Dungeon({roomTypes: 'e', height: 6, width: 4, minRooms: 4, maxRooms: 4})
+	const types = dungeon.graph.flatMap((floor) => floor.map((node) => node.type)).filter(Boolean)
+	t.true(types.every((type) => ['start', 'M', 'C', 'E', 'boss'].includes(type)))
+	t.true(types.includes('E'))
 })

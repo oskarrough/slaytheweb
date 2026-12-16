@@ -69,7 +69,7 @@ export const defaultOptions = {
  * @returns {Dungeon}
  */
 export default function Dungeon(options) {
-	options = Object.assign(defaultOptions, options)
+	options = Object.assign({}, defaultOptions, options)
 
 	const graph = generateGraph(options)
 	const paths = generatePaths(graph, options.customPaths)
@@ -111,7 +111,7 @@ export default function Dungeon(options) {
  * @returns {Graph}
  */
 export function generateGraph(options) {
-	options = Object.assign(defaultOptions, options || {})
+	options = Object.assign({}, defaultOptions, options || {})
 	const {width, height, minRooms, maxRooms, roomTypes} = options
 
 	const graph = []
@@ -357,7 +357,7 @@ function decideNodeType(nodeTypes, floor) {
 	if (floor < 2) return 'M'
 	if (floor < 3) return pick('MC')
 	if (floor > 6) return pick('MMEEC')
-	return pick(nodeTypes)
+	return pick(nodeTypes).toUpperCase()
 }
 
 /**
