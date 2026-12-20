@@ -2,7 +2,7 @@
 import test from 'ava'
 import {createTestDungeon} from '../src/content/dungeons.js'
 import actions from '../src/game/actions.js'
-import Dungeon from '../src/game/dungeon.js'
+import Dungeon, {defaultOptions} from '../src/game/dungeon.js'
 import {MonsterRoom} from '../src/game/rooms.js'
 import {Monster} from '../src/game/monster.js'
 import {getCurrRoom, isCurrRoomCompleted, isDungeonCompleted} from '../src/game/utils-state.js'
@@ -76,4 +76,28 @@ test('paths persist independently of graph mutations', (t) => {
 	// Paths remain unchanged
 	t.is(dungeon.paths.length, originalPathCount, 'path count unchanged')
 	t.is(JSON.stringify(dungeon.paths[0]), originalFirstPath, 'path data unchanged')
+})
+
+test('dungeon options do not mutate the shared defaults', (t) => {
+	const snapshot = {...defaultOptions}
+	Dungeon({width: 3, height: 2, minRooms: 1, maxRooms: 2, roomTypes: 'mmmce'})
+	t.deepEqual(defaultOptions, snapshot)
+	const dungeon = Dungeon()
+	t.is(dungeon.graph.length, snapshot.height + 2)
+	t.is(dungeon.graph[1].length, snapshot.width)
+})
+
+test('room types accept lowercase letters and ignore stray characters', (t) => {
+	for (const roomTypes of ['e', ' e! ']) {
+		const dungeon = Dungeon({width: 1, height: 4, roomTypes})
+		// The first three floors have fixed rules.
+		t.is(dungeon.graph[4][0].type, 'E')
+	}
+})
+
+test('clearing room types or entering no valid letters uses the default rooms', (t) => {
+	for (const roomTypes of ['', 'xyz']) {
+		const dungeon = Dungeon({width: 1, height: 4, roomTypes})
+		t.true(defaultOptions.roomTypes.includes(dungeon.graph[4][0].type))
+	}
 })

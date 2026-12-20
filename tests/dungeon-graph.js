@@ -77,7 +77,7 @@ test('string graph works', (t) => {
 })
 
 test('can draw a path', (t) => {
-	const g = generateGraph({width: 3, height: 3})
+	const g = generateGraph({width: 3, height: 3, minRooms: 3, maxRooms: 3})
 	const paths = generatePaths(g, '12')
 	// console.log(paths[0], paths[1])
 	t.is(paths.length, 2, 'two different paths')

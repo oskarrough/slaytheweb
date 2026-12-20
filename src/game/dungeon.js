@@ -69,10 +69,8 @@ export const defaultOptions = {
  * @returns {Dungeon}
  */
 export default function Dungeon(options) {
-	options = Object.assign(defaultOptions, options)
-
 	const graph = generateGraph(options)
-	const paths = generatePaths(graph, options.customPaths)
+	const paths = generatePaths(graph, options?.customPaths ?? defaultOptions.customPaths)
 
 	// Add "room" to all valid node in the graph.
 	graph.forEach((floor, floorNumber) => {
@@ -111,8 +109,8 @@ export default function Dungeon(options) {
  * @returns {Graph}
  */
 export function generateGraph(options) {
-	options = Object.assign(defaultOptions, options || {})
-	const {width, height, minRooms, maxRooms, roomTypes} = options
+	const {width, height, minRooms, maxRooms} = {...defaultOptions, ...options}
+	const roomTypes = options?.roomTypes?.toUpperCase().replace(/[^MEC]/g, '') || defaultOptions.roomTypes
 
 	const graph = []
 
