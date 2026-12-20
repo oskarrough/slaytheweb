@@ -2,8 +2,8 @@ import {defaultOptions as defaultDungeonOptions} from '../../game/dungeon.js'
 import {html, useState} from '../lib.js'
 
 export const DungeonConfig = (props) => {
-	const [config, setConfig] = useState({...defaultDungeonOptions})
-	const [styles] = useState({...defaultDungeonOptions})
+	const [config, setConfig] = useState(defaultDungeonOptions)
+	const [styles] = useState(defaultDungeonOptions)
 
 	const handleInput = (e, field) => {
 		const newConfig = {...config}

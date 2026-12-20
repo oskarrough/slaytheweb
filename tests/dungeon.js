@@ -87,9 +87,17 @@ test('dungeon options do not mutate the shared defaults', (t) => {
 	t.is(dungeon.graph[1].length, snapshot.width)
 })
 
-test('lowercase room type letters still create rooms', (t) => {
-	const dungeon = Dungeon({roomTypes: 'e', height: 6, width: 4, minRooms: 4, maxRooms: 4})
-	const types = dungeon.graph.flatMap((floor) => floor.map((node) => node.type)).filter(Boolean)
-	t.true(types.every((type) => ['start', 'M', 'C', 'E', 'boss'].includes(type)))
-	t.true(types.includes('E'))
+test('room types accept lowercase letters and ignore stray characters', (t) => {
+	for (const roomTypes of ['e', ' e! ']) {
+		const dungeon = Dungeon({width: 1, height: 4, roomTypes})
+		// The first three floors have fixed rules.
+		t.is(dungeon.graph[4][0].type, 'E')
+	}
+})
+
+test('clearing room types or entering no valid letters uses the default rooms', (t) => {
+	for (const roomTypes of ['', 'xyz']) {
+		const dungeon = Dungeon({width: 1, height: 4, roomTypes})
+		t.true(defaultOptions.roomTypes.includes(dungeon.graph[4][0].type))
+	}
 })
